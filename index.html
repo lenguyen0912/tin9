@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hệ thống Kiểm tra Trắc nghiệm Tin học 9 - Trường THCS An Nhơn</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #0f4c81;
+            --primary-light: #1e6cb3;
+            --primary-dark: #093154;
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f97316;
+            --bg-gradient: linear-gradient(135deg, #0b2545 0%, #134074 45%, #1d5b96 100%);
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #cbd5e1;
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-infographic {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.14;
+            background-image: url("data:image/svg+xml,%3Csvg width='400' height='400' viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.5'%3E%3Ccircle cx='60' cy='60' r='28'/%3E%3Cpath d='M50 60l7 7 14-14'/%3E%3Crect x='240' y='40' width='90' height='60' rx='8'/%3E%3Cline x1='255' y1='60' x2='315' y2='60'/%3E%3Cline x1='255' y1='75' x2='295' y2='75'/%3E%3Cpolygon points='160,150 185,195 135,195'/%3E%3Ccircle cx='320' cy='230' r='35' stroke-dasharray='6 4'/%3E%3Cpath d='M308 230h24M320 218v24'/%3E%3Crect x='45' y='260' width='80' height='95' rx='6'/%3E%3Cline x1='60' y1='280' x2='110' y2='280'/%3E%3Cline x1='60' y1='298' x2='110' y2='298'/%3E%3Cline x1='60' y1='316' x2='90' y2='316'/%3E%3Cpath d='M180 310c15-25 45-25 60 0s45 25 60 0'/%3E%3Ccircle cx='180' cy='310' r='4' fill='%23ffffff'/%3E%3Ccircle cx='240' cy='310' r='4' fill='%23ffffff'/%3E%3Ccircle cx='300' cy='310' r='4' fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 380px 380px;
+        }
+
+        #effects-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9998;
+        }
+
+        .app-wrapper {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .top-header {
+            width: 100%;
+            background: rgba(9, 30, 58, 0.88);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .school-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .school-logo-box {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: #fff;
+            padding: 2px;
+            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.65);
+            overflow: hidden;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .school-logo-box svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .school-info h1 {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #fbbf24;
+            line-height: 1.25;
+        }
+
+        .school-info p {
+            font-size: 0.85rem;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-fullscreen {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-fullscreen:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        .btn-teacher {
+            background: #0284c7;
+            color: #fff;
+        }
+
+        .btn-teacher:hover {
+            background: #0369a1;
+        }
+
+        .btn-password {
+            background: #f59e0b;
+            color: #0f172a;
+        }
+
+        .btn-password:hover {
+            background: #d97706;
+        }
+
+        .btn-exit-emergency {
+            background: linear-gradient(135deg, #dc2626, #b91c1c);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+        }
+
+        .btn-exit-emergency:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .main-content {
+            flex: 1;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            animation: fadeInScale 0.35s ease;
+        }
+
+        @keyframes fadeInScale {
+            from { opacity: 0; transform: translateY(12px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .login-grid {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            min-height: 520px;
+        }
+
+        .login-banner {
+            background: linear-gradient(145deg, #0f4c81 0%, #1665a8 100%);
+            color: #fff;
+            padding: 36px 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-banner::after {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(251,191,36,0.22) 0%, transparent 70%);
+            bottom: -60px;
+            right: -60px;
+        }
+
+        .badge-subject {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(251, 191, 36, 0.2);
+            color: #fde68a;
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            width: fit-content;
+            margin-bottom: 16px;
+        }
+
+        .login-banner h2 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            line-height: 1.3;
+            margin-bottom: 14px;
+        }
+
+        .exam-rules-box {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px;
+            padding: 18px;
+            margin-top: 16px;
+        }
+
+        .exam-rules-box h3 {
+            font-size: 0.95rem;
+            color: #fbbf24;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .exam-rules-box ul {
+            list-style: none;
+            font-size: 0.87rem;
+            line-height: 1.65;
+            color: #f1f5f9;
+        }
+
+        .exam-rules-box li {
+            margin-bottom: 6px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .exam-rules-box li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #34d399;
+            font-weight: bold;
+        }
+
+        .login-form-area {
+            padding: 36px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-form-area h3 {
+            font-size: 1.45rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 6px;
+        }
+
+        .login-form-area .sub-text {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 7px;
+        }
+
+        .input-with-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 14px;
+            width: 20px;
+            height: 20px;
+            color: var(--primary);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 13px 16px 13px 44px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 0.98rem;
+            font-weight: 500;
+            color: var(--text-main);
+            background: #fff;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(30, 108, 179, 0.14);
+        }
+
+        .duplicate-alert {
+            background: #fffbeb;
+            border: 1.5px solid #f59e0b;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 18px;
+            animation: fadeInScale 0.25s ease;
+        }
+
+        .duplicate-alert p {
+            font-size: 0.86rem;
+            color: #92400e;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .btn-start-exam {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0f4c81, #1d6fa5);
+            color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(15, 76, 129, 0.3);
+            margin-top: 6px;
+        }
+
+        .btn-start-exam:hover {
+            background: linear-gradient(135deg, #1665a8, #0f4c81);
+            transform: translateY(-1px);
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-top: 10px;
+            display: none;
+            background: #fef2f2;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border-left: 4px solid var(--danger);
+        }
+
+        .success-msg {
+            color: #047857;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-top: 10px;
+            display: none;
+            background: #ecfdf5;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border-left: 4px solid #10b981;
+        }
+
+        .exam-container {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .exam-status-bar {
+            background: #fff;
+            border-radius: 16px;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .student-badge-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .info-pill {
+            background: #f1f5f9;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            color: #b45309;
+            padding: 8px 18px;
+            border-radius: 12px;
+            font-size: 1.25rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .timer-box.danger {
+            background: #fee2e2;
+            border-color: #ef4444;
+            color: #b91c1c;
+            animation: pulseTimer 1s infinite;
+        }
+
+        @keyframes pulseTimer {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.04); }
+        }
+
+        .exam-body-grid {
+            display: grid;
+            grid-template-columns: 1fr 290px;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .question-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        }
+
+        .q-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .q-number-tag {
+            background: var(--primary);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .q-progress-text {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .q-text {
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.55;
+            margin-bottom: 22px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 15px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            background: #f8fafc;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary-light);
+            background: #eff6ff;
+        }
+
+        .option-item.selected {
+            border-color: var(--primary);
+            background: #dbeafe;
+            box-shadow: 0 4px 12px rgba(15, 76, 129, 0.12);
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #fff;
+            border: 2px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.92rem;
+            color: var(--primary-dark);
+            flex-shrink: 0;
+        }
+
+        .option-item.selected .option-letter {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .option-content {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #1e293b;
+            padding-top: 3px;
+            font-weight: 500;
+        }
+
+        .q-nav-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 26px;
+            padding-top: 18px;
+            border-top: 1px solid #e2e8f0;
+            gap: 12px;
+        }
+
+        .btn-nav {
+            background: #e2e8f0;
+            color: #1e293b;
+            padding: 11px 20px;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background: #cbd5e1;
+        }
+
+        .btn-nav:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .palette-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 86px;
+        }
+
+        .palette-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .palette-btn {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .palette-btn.answered {
+            background: #10b981;
+            border-color: #059669;
+            color: #fff;
+        }
+
+        .palette-btn.current {
+            border: 2.5px solid var(--accent);
+            transform: scale(1.06);
+        }
+
+        .palette-legend {
+            display: flex;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        .btn-submit-exam {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 800;
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-submit-exam:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+        }
+
+        .completion-card {
+            max-width: 580px;
+            padding: 42px 32px;
+            text-align: center;
+            display: none;
+        }
+
+        .success-checkmark {
+            width: 82px;
+            height: 82px;
+            border-radius: 50%;
+            background: #d1fae5;
+            color: #059669;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 2.6rem;
+            box-shadow: 0 0 0 10px rgba(16, 185, 129, 0.12);
+        }
+
+        .completion-card h2 {
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+        }
+
+        .completion-card p {
+            color: #475569;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .security-note {
+            background: #f1f5f9;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 0.88rem;
+            color: #334155;
+            margin-bottom: 26px;
+            border-left: 4px solid var(--primary);
+            text-align: left;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(6px);
+            z-index: 9990;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: #fff;
+            border-radius: 20px;
+            max-width: 520px;
+            width: 100%;
+            padding: 28px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.35);
+            animation: fadeInScale 0.25s ease;
+        }
+
+        .modal-box.teacher-dashboard {
+            max-width: 1060px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .warning-icon-circle {
+            width: 68px;
+            height: 68px;
+            border-radius: 50%;
+            background: #fee2e2;
+            color: #dc2626;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 16px;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            margin: 16px 0;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            max-height: 45vh;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 11px 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: var(--primary-dark);
+            position: sticky;
+            top: 0;
+        }
+
+        .stats-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .stat-pill {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-pill strong {
+            display: block;
+            font-size: 1.15rem;
+            color: var(--primary);
+        }
+
+        .stat-pill span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .app-footer {
+            width: 100%;
+            text-align: center;
+            padding: 14px 16px;
+            background: rgba(9, 30, 58, 0.85);
+            color: #cbd5e1;
+            font-size: 0.88rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .app-footer strong {
+            color: #fbbf24;
+            font-weight: 700;
+        }
+
+        @media (max-width: 900px) {
+            .login-grid {
+                grid-template-columns: 1fr;
+            }
+            .login-banner {
+                padding: 24px 20px;
+            }
+            .login-form-area {
+                padding: 26px 20px;
+            }
+            .exam-body-grid {
+                grid-template-columns: 1fr;
+            }
+            .palette-card {
+                position: static;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .top-header {
+                padding: 10px 14px;
+            }
+            .school-info h1 {
+                font-size: 0.98rem;
+            }
+            .school-info p {
+                font-size: 0.76rem;
+            }
+            .btn {
+                padding: 8px 12px;
+                font-size: 0.82rem;
+            }
+            .question-card {
+                padding: 18px 16px;
+            }
+            .q-text {
+                font-size: 1.02rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-infographic"></div>
+    <canvas id="effects-canvas"></canvas>
+
+    <div class="app-wrapper">
+        <header class="top-header">
+            <div class="school-brand">
+                <div class="school-logo-box" title="Logo Trường THCS An Nhơn">
+                    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#0f4c81"/>
+                                <stop offset="100%" stop-color="#1e6cb3"/>
+                            </linearGradient>
+                            <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#f59e0b"/>
+                                <stop offset="50%" stop-color="#fbbf24"/>
+                                <stop offset="100%" stop-color="#d97706"/>
+                            </linearGradient>
+                        </defs>
+                        <circle cx="100" cy="100" r="96" fill="#ffffff" stroke="url(#goldGrad)" stroke-width="6"/>
+                        <circle cx="100" cy="100" r="86" fill="url(#shieldGrad)"/>
+                        <path id="topArc" d="M 32,100 A 68,68 0 1,1 168,100" fill="none"/>
+                        <text fill="#fbbf24" font-size="14" font-weight="800" letter-spacing="1.2">
+                            <textPath href="#topArc" startOffset="50%" text-anchor="middle">TRƯỜNG THCS AN NHƠN</textPath>
+                        </text>
+                        <path d="M55 122 Q78 112 100 124 Q122 112 145 122 L145 142 Q122 132 100 144 Q78 132 55 142 Z" fill="#ffffff"/>
+                        <path d="M58 118 Q79 109 100 120 Q121 109 142 118" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+                        <rect x="96" y="84" width="8" height="32" rx="3" fill="url(#goldGrad)"/>
+                        <path d="M100 50 C112 64 112 78 100 84 C88 78 88 64 100 50 Z" fill="#f97316"/>
+                        <path d="M100 58 C106 66 106 75 100 80 C94 75 94 66 100 58 Z" fill="#fde047"/>
+                        <polygon points="100,152 103,160 111,160 105,165 107,173 100,168 93,173 95,165 89,160 97,160" fill="#fbbf24"/>
+                    </svg>
+                </div>
+                <div class="school-info">
+                    <h1>Trường THCS An Nhơn</h1>
+                    <p>Hệ thống Kiểm tra, Đánh giá Thường xuyên • Môn Tin học 9</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <button type="button" class="btn btn-fullscreen" onclick="toggleFullScreen()" title="Bật/Tắt toàn màn hình">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                    <span>Toàn màn hình</span>
+                </button>
+                <button type="button" class="btn btn-teacher" id="btn-teacher-login" onclick="openTeacherModal()">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z"/></svg>
+                    <span>Giáo viên</span>
+                </button>
+                <button type="button" class="btn btn-exit-emergency" onclick="emergencyExit()" title="Thoát khẩn cấp khi treo máy hoặc sự cố">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M18.36 6.64a9 9 0 1 1-12.73 0M12 2v10"/></svg>
+                    <span>Thoát</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+
+            <!-- 1. MÀN HÌNH ĐĂNG NHẬP HỌC SINH -->
+            <section class="card" id="screen-login">
+                <div class="login-grid">
+                    <div class="login-banner">
+                        <div>
+                            <span class="badge-subject">💻 TIN HỌC 9 • KẾT NỐI TRI THỨC & NĂNG LỰC SỐ</span>
+                            <h2>KIỂM TRA ĐÁNH GIÁ THƯỜNG XUYÊN</h2>
+                            <p style="color: #dbeafe; font-size: 0.95rem; line-height: 1.55;">
+                                Phạm vi kiến thức: Từ <strong>Bài 1 đến Bài 9a (Sử dụng công cụ xác thực dữ liệu)</strong>, bám sát SGK &amp; SBT Tin học 9 - Kết nối tri thức (không lấy phần b), độ dài đáp án cân bằng &amp; phân hóa 9–10 điểm.
+                            </p>
+
+                            <div class="exam-rules-box">
+                                <h3>
+                                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                                    QUY ĐỊNH PHÒNG KIỂM TRA TRỰC TUYẾN
+                                </h3>
+                                <ul>
+                                    <li>Cấu trúc đề: <strong>20 câu trắc nghiệm</strong> ngẫu nhiên (8 Nhận biết, 6 Thông hiểu, 6 Vận dụng).</li>
+                                    <li>Thời gian làm bài: <strong>15 phút</strong> tính lùi ngay khi bấm Bắt đầu làm bài.</li>
+                                    <li>Mỗi học sinh chỉ được đăng nhập và làm bài <strong>duy nhất 01 lần</strong>.</li>
+                                    <li><strong>Cảnh báo giám sát:</strong> Không mở tab mới, mở trình duyệt khác hoặc chuyển sang cửa sổ khác. Vi phạm đến <strong>lần thứ 3</strong> hệ thống sẽ tự động khóa và thoát bài thi!</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 20px; font-size: 0.82rem; color: #93c5fd;">
+                            * Hệ thống tự động mở rộng toàn màn hình khi khởi chạy và khi bấm Bắt đầu làm bài.
+                        </div>
+                    </div>
+
+                    <div class="login-form-area">
+                        <h3>Thông tin thí sinh</h3>
+                        <p class="sub-text">Vui lòng nhập chính xác Họ tên và chọn Lớp của em để bắt đầu.</p>
+
+                        <form id="student-login-form" onsubmit="handleStudentStart(event)" novalidate>
+                            <div class="form-group">
+                                <label for="inp-fullname">Họ và tên học sinh <span style="color:red">*</span></label>
+                                <div class="input-with-icon">
+                                    <span class="input-icon">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                    </span>
+                                    <input type="text" id="inp-fullname" class="form-control" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="off">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="inp-class">Chọn lớp <span style="color:red">*</span></label>
+                                <div class="input-with-icon">
+                                    <span class="input-icon">
+                                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                                    </span>
+                                    <select id="inp-class" class="form-control" onchange="checkDuplicateStudent()">
+                                        <option value="">-- Chọn lớp của em --</option>
+                                        <option value="9A6">Lớp 9A6</option>
+                                        <option value="9A7">Lớp 9A7</option>
+                                        <option value="9A8">Lớp 9A8</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="duplicate-alert" id="dob-container" style="display: none;">
+                                <p>⚠️ Hệ thống phát hiện trùng Họ tên trong lớp này! Vui lòng nhập thêm Ngày tháng năm sinh để xác định danh tính:</p>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label for="inp-dob">Ngày tháng năm sinh <span style="color:red">*</span></label>
+                                    <div class="input-with-icon">
+                                        <span class="input-icon">
+                                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                                        </span>
+                                        <input type="date" id="inp-dob" class="form-control">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="error-msg" id="login-error"></div>
+
+                            <button type="submit" id="btn-start-exam" class="btn btn-start-exam" onclick="triggerStartFromClick(event)">
+                                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                <span>BẮT ĐẦU LÀM BÀI KIỂM TRA</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. MÀN HÌNH LÀM BÀI KIỂM TRA -->
+            <section class="exam-container" id="screen-exam">
+                <div class="exam-status-bar">
+                    <div class="student-badge-info">
+                        <span class="info-pill">
+                            👤 <span id="display-student-name">Nguyễn Văn A</span>
+                        </span>
+                        <span class="info-pill">
+                            🏫 Lớp: <span id="display-student-class">9A6</span>
+                        </span>
+                        <span class="info-pill" id="display-student-dob-pill" style="display:none;">
+                            🎂 <span id="display-student-dob"></span>
+                        </span>
+                    </div>
+
+                    <div class="timer-box" id="timer-box">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span id="timer-display">15:00</span>
+                    </div>
+                </div>
+
+                <div class="exam-body-grid">
+                    <div class="question-card">
+                        <div class="q-header">
+                            <span class="q-number-tag" id="q-number-label">Câu 1 / 20</span>
+                            <span class="q-progress-text" id="q-answered-count">Đã chọn: 0/20 câu</span>
+                        </div>
+
+                        <div class="q-text" id="q-content-text">
+                            Đang tải nội dung câu hỏi...
+                        </div>
+
+                        <div class="options-list" id="q-options-container"></div>
+
+                        <div class="q-nav-footer">
+                            <button type="button" class="btn btn-nav" id="btn-prev" onclick="navigateQuestion(-1)">
+                                ← Câu trước
+                            </button>
+                            <button type="button" class="btn btn-nav" id="btn-next" onclick="navigateQuestion(1)">
+                                Câu tiếp theo →
+                            </button>
+                        </div>
+                    </div>
+
+                    <aside class="palette-card">
+                        <div class="palette-title">
+                            <span>Danh sách câu hỏi</span>
+                            <span style="font-size: 0.8rem; color: #64748b;">20 câu</span>
+                        </div>
+
+                        <div class="palette-grid" id="question-palette"></div>
+
+                        <div class="palette-legend">
+                            <span><i class="legend-dot" style="background:#10b981;"></i>Đã làm</span>
+                            <span><i class="legend-dot" style="background:#f8fafc; border:1px solid #cbd5e1;"></i>Chưa làm</span>
+                        </div>
+
+                        <button type="button" class="btn btn-submit-exam" onclick="confirmSubmitExam()">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            <span>NỘP BÀI KIỂM TRA</span>
+                        </button>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- 3. MÀN HÌNH HOÀN THÀNH -->
+            <section class="card completion-card" id="screen-complete">
+                <div class="success-checkmark">✓</div>
+                <h2 id="complete-title">ĐÃ HOÀN THÀNH BÀI KIỂM TRA!</h2>
+                <p id="complete-desc">
+                    Bài làm của em <strong id="complete-student-info"></strong> đã được ghi nhận an toàn lên hệ thống của <strong>Trường THCS An Nhơn</strong>.
+                </p>
+
+                <div class="security-note">
+                    📌 <strong>Thông báo quy chế:</strong><br>
+                    • Hệ thống đã lưu trạng thái hoàn thành. Mỗi học sinh chỉ được thực hiện bài kiểm tra <strong>01 lần duy nhất</strong>.<br>
+                    • Điểm số được bảo mật và chuyển trực tiếp cho giáo viên bộ môn tổng hợp.
+                </div>
+
+                <button type="button" class="btn btn-start-exam" onclick="returnToHome()">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span>QUAY VỀ MÀN HÌNH CHÍNH (HỌC SINH TIẾP THEO)</span>
+                </button>
+            </section>
+
+        </main>
+
+        <footer class="app-footer">
+            Hệ thống Đánh giá Năng lực Số & Tin học THCS • <strong>Design by: Tấn Long - 2026</strong>
+        </footer>
+    </div>
+
+    <!-- MODAL CẢNH BÁO CHUYỂN TAB / MỞ TRÌNH DUYỆT KHÁC / RỜI CỬA SỔ -->
+    <div class="modal-overlay" id="modal-anti-cheat">
+        <div class="modal-box" style="text-align: center;">
+            <div class="warning-icon-circle">⚠️</div>
+            <h3 style="color: #b91c1c; font-size: 1.35rem; font-weight: 800; margin-bottom: 10px;" id="cheat-modal-title">
+                CẢNH BÁO VI PHẠM QUY CHẾ!
+            </h3>
+            <p style="color: #334155; font-size: 0.98rem; line-height: 1.55; margin-bottom: 20px;" id="cheat-modal-message">
+                Hệ thống phát hiện em vừa mở tab mới, chuyển sang trình duyệt/ứng dụng khác hoặc rời khỏi màn hình làm bài!
+            </p>
+            <button type="button" class="btn btn-exit-emergency" style="width: 100%;" onclick="closeAntiCheatModal()">
+                TÔI ĐÃ HIỂU VÀ TIẾP TỤC LÀM BÀI
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL ĐĂNG NHẬP, QUẢN TRỊ & ĐỔI MẬT KHẨU GIÁO VIÊN -->
+    <div class="modal-overlay" id="modal-teacher">
+        <div class="modal-box" id="teacher-login-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="color: var(--primary-dark); font-size: 1.25rem; font-weight: 800;">🔐 Đăng nhập Giáo viên</h3>
+                <button type="button" onclick="closeTeacherModal()" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#64748b;">✕</button>
+            </div>
+            <form onsubmit="handleTeacherLogin(event)">
+                <div class="form-group">
+                    <label>Tài khoản giáo viên</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="gv-user" class="form-control" placeholder="Nhập tài khoản..." required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">🔑</span>
+                        <input type="password" id="gv-pass" class="form-control" placeholder="Nhập mật khẩu..." required>
+                    </div>
+                </div>
+                <div class="error-msg" id="gv-login-error">Sai tài khoản hoặc mật khẩu giáo viên!</div>
+                <button type="submit" class="btn btn-start-exam" style="margin-top: 12px;">ĐĂNG NHẬP QUẢN TRỊ</button>
+            </form>
+        </div>
+
+        <div class="modal-box" id="teacher-change-pass-box" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="color: var(--primary-dark); font-size: 1.25rem; font-weight: 800;">🔑 Đổi mật khẩu Giáo viên</h3>
+                <button type="button" onclick="backToTeacherPanel()" style="background:none; border:none; font-size:1.4rem; cursor:pointer; color:#64748b;">✕</button>
+            </div>
+            <form onsubmit="handleChangeTeacherPassword(event)">
+                <div class="form-group">
+                    <label>Mật khẩu hiện tại</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="gv-old-pass" class="form-control" placeholder="Nhập mật khẩu hiện tại..." required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Mật khẩu mới (tối thiểu 6 ký tự)</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">🆕</span>
+                        <input type="password" id="gv-new-pass" class="form-control" placeholder="Nhập mật khẩu mới..." required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Xác nhận mật khẩu mới</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">✅</span>
+                        <input type="password" id="gv-confirm-pass" class="form-control" placeholder="Nhập lại mật khẩu mới..." required>
+                    </div>
+                </div>
+                <div class="error-msg" id="gv-pass-error"></div>
+                <div class="success-msg" id="gv-pass-success"></div>
+                <div style="display:flex; gap:10px; margin-top: 14px;">
+                    <button type="button" class="btn btn-nav" style="flex:1;" onclick="backToTeacherPanel()">← Quay lại</button>
+                    <button type="submit" class="btn btn-submit-exam" style="flex:2;">LƯU MẬT KHẨU MỚI</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="modal-box teacher-dashboard" id="teacher-panel-box" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #e2e8f0; padding-bottom:14px;">
+                <div>
+                    <h3 style="color: var(--primary-dark); font-size: 1.3rem; font-weight: 800;">📊 BẢNG TỔNG HỢP KẾT QUẢ KIỂM TRA TIN HỌC 9</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Trường THCS An Nhơn • Tài khoản giáo viên: <strong id="gv-current-user-label">lenguyen0912</strong></p>
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <select id="filter-class-gv" class="form-control" style="padding: 8px 14px; width: auto;" onchange="renderTeacherTable()">
+                        <option value="ALL">Tất cả các lớp (9A6, 9A7, 9A8)</option>
+                        <option value="9A6">Lớp 9A6</option>
+                        <option value="9A7">Lớp 9A7</option>
+                        <option value="9A8">Lớp 9A8</option>
+                    </select>
+                    <button type="button" class="btn btn-password" style="padding:9px 14px;" onclick="openChangePasswordBox()">
+                        🔑 Đổi mật khẩu
+                    </button>
+                    <button type="button" class="btn btn-submit-exam" style="width:auto; padding:9px 16px;" onclick="exportToExcel()">
+                        📥 Xuất Excel (2 Sheets)
+                    </button>
+                    <button type="button" class="btn btn-nav" style="padding:9px 14px;" onclick="closeTeacherModal()">Đóng</button>
+                </div>
+            </div>
+
+            <div class="stats-summary-grid" id="gv-quick-stats"></div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Họ và tên học sinh</th>
+                            <th>Lớp</th>
+                            <th>Ngày sinh (nếu trùng)</th>
+                            <th>Điểm số (Thang 10)</th>
+                            <th>Xếp loại</th>
+                            <th>Thời gian nộp</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gv-results-tbody"></tbody>
+                </table>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:#64748b;">
+                <span>* File Excel xuất ra gồm 2 Sheet: <strong>Ketqua</strong> và <strong>Thongke</strong> theo chuẩn đánh giá.</span>
+                <button type="button" onclick="clearAllRecords()" style="background:none; border:none; color:#ef4444; text-decoration:underline; cursor:pointer; font-size:0.82rem;">Xóa dữ liệu thử nghiệm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. NGÂN HÀNG 66 CÂU HỎI TRẮC NGHIỆM TIN HỌC 9 (KNTT BÀI 1 -> BÀI 12A)
+              TÍCH HỢP NĂNG LỰC SỐ, AI & AN TOÀN MẠNG TOÀN DIỆN
+           ========================================================================= */
+        const QUESTION_BANK = [
+            {"id": "NB01", "level": "NB", "q": "Thiết bị nào có bộ xử lí thông tin trong gia đình hiện đại?", "options": ["Máy giặt tự động cân nước theo khối lượng.", "Chổi quét nhà bằng sợi cước thông thường.", "Kéo cắt giấy thủ công bằng thép không gỉ.", "Vở ghi chép bài học hằng ngày của học sinh."], "ans": 0},
+            {"id": "NB02", "level": "NB", "q": "Vai trò chính của tin học trong giáo dục là gì?", "options": ["Thay thế hoàn toàn vai trò giảng dạy của thầy cô.", "Hỗ trợ tra cứu, học trực tuyến và mô phỏng thí nghiệm.", "Chỉ phục vụ giải trí sau giờ học trên lớp.", "Giúp học sinh bỏ qua bước tự tư duy ghi nhớ."], "ans": 1},
+            {"id": "NB03", "level": "NB", "q": "Ứng dụng nào phản ánh tác động của CNTT trong y tế?", "options": ["Bảng phấn viết tay trong phòng học truyền thống.", "Thước kẻ gỗ học sinh dùng hằng ngày.", "Hồ sơ bệnh án điện tử và chẩn đoán hình ảnh.", "Cân đòn cơ học tại chợ dân sinh."], "ans": 2},
+            {"id": "NB04", "level": "NB", "q": "Tiêu chí nào KHÔNG đánh giá chất lượng thông tin?", "options": ["Số lượng quảng cáo và màu nền trang web.", "Tính chính xác và độ tin cậy của nguồn.", "Tính mới (mức độ cập nhật theo thời gian).", "Tính đầy đủ và tính sử dụng được thực tế."], "ans": 0},
+            {"id": "NB05", "level": "NB", "q": "Thông tin đạt 'tính sử dụng được' khi nào?", "options": ["Có dung lượng tệp lớn hơn các tệp cùng loại.", "Được đăng tải từ nhiều năm trước đó.", "Trình bày bằng ngôn ngữ nước ngoài.", "Phù hợp mục đích và áp dụng được vào thực tế."], "ans": 3},
+            {"id": "NB06", "level": "NB", "q": "Nguồn nào trên Internet thường đáng tin cậy nhất?", "options": ["Bài đăng giật gân thiếu tên tác giả rõ ràng.", "Cổng thông tin .gov.vn hoặc .edu.vn chính thống.", "Trang yêu cầu nhập mật khẩu để xem tin.", "Nhóm chat ẩn danh lan truyền tin đồn."], "ans": 1},
+            {"id": "NB07", "level": "NB", "q": "Yếu tố nào phản ánh trực tiếp tính mới của thông tin?", "options": ["Độ dài đoạn mở đầu của bài viết.", "Kiểu chữ và cỡ chữ trên trang web.", "Thời điểm xuất bản hoặc cập nhật gần nhất.", "Số lượng hình minh họa trong bài."], "ans": 2},
+            {"id": "NB08", "level": "NB", "q": "Hành vi nào vi phạm đạo đức hoặc pháp luật mạng?", "options": ["Ghi rõ nguồn trích dẫn khi dùng tư liệu.", "Dùng phần mềm có bản quyền hợp pháp.", "Báo cáo tài khoản giả mạo lừa đảo.", "Đăng ảnh riêng tư của bạn để chế giễu."], "ans": 3},
+            {"id": "NB09", "level": "NB", "q": "Dữ liệu nào thuộc nhóm cá nhân cần bảo vệ chặt?", "options": ["Số CCCD, mật khẩu tài khoản và mã OTP.", "Tên môn học Tin học 9 trong chương trình.", "Tên nhà xuất bản sách giáo khoa hiện hành.", "Giờ vào lớp chung của khối lớp 9."], "ans": 0},
+            {"id": "NB10", "level": "NB", "q": "Bản quyền nội dung số bảo vệ điều gì cho tác giả?", "options": ["Quyền chặn mọi người đọc tiêu đề tác phẩm.", "Quyền ghi nhận tác giả và kiểm soát khai thác.", "Quyền tự động xóa tệp trên máy người dùng.", "Quyền thu phí mọi lượt tìm kiếm từ khóa."], "ans": 1},
+            {"id": "NB11", "level": "NB", "q": "Khái niệm phần mềm mô phỏng chỉ điều gì?", "options": ["Chương trình nén dữ liệu giảm dung lượng.", "Trình điều khiển thiết bị in ấn cục bộ.", "Phần mềm tái hiện đối tượng, quá trình thực tế.", "Công cụ quét mã độc trên ổ đĩa."], "ans": 2},
+            {"id": "NB12", "level": "NB", "q": "Lợi ích nổi bật của phần mềm mô phỏng là gì?", "options": ["Tăng tốc độ đường truyền mạng gia đình.", "Tự động hoàn thành phiếu kiểm tra giấy.", "Thay thế hoàn toàn sách giáo khoa in.", "Tương tác trực quan, an toàn với thí nghiệm."], "ans": 3},
+            {"id": "NB13", "level": "NB", "q": "Thao tác cốt lõi khi khám phá bằng mô phỏng là gì?", "options": ["Đổi tham số đầu vào và quan sát biến đổi.", "Gỡ cài đặt ứng dụng sau mỗi lần chạy.", "Chỉ chụp ảnh tĩnh màn hình khởi động.", "Ngắt nguồn điện ngay khi vừa mở tệp."], "ans": 0},
+            {"id": "NB14", "level": "NB", "q": "Công cụ nào phù hợp trình bày ý tưởng nhóm trực quan?", "options": ["Trình quản lí phân vùng ổ cứng hệ thống.", "Sơ đồ tư duy và bài trình chiếu đa phương tiện.", "Tệp cấu hình khởi động BIOS máy tính.", "Lệnh kiểm tra độ trễ kết nối mạng."], "ans": 1},
+            {"id": "NB15", "level": "NB", "q": "Cấu trúc đặc trưng của sơ đồ tư duy là gì?", "options": ["Bảng số liệu thô dài hàng trăm dòng.", "Danh sách mã lệnh chạy theo trình tự.", "Chủ đề trung tâm tỏa nhánh từ khóa, hình ảnh.", "Văn bản thuần túy không có phân cấp."], "ans": 2},
+            {"id": "NB16", "level": "NB", "q": "Nguyên tắc nào đúng khi chia sẻ tệp nhóm trực tuyến?", "options": ["Cấp quyền toàn quyền xóa cho mọi người.", "Đặt tên tệp ngẫu nhiên không rõ nội dung.", "Gửi kèm mật khẩu cá nhân trong ghi chú.", "Phân quyền xem/sửa phù hợp từng thành viên."], "ans": 3},
+            {"id": "NB17", "level": "NB", "q": "Data Validation trong bảng tính có chức năng gì?", "options": ["Quy định điều kiện hợp lệ và cảnh báo nhập liệu.", "Vẽ biểu đồ cột cho vùng dữ liệu số.", "Căn chỉnh lề trang in theo chiều ngang.", "Gộp toàn bộ hàng trống thành một ô."], "ans": 0},
+            {"id": "NB18", "level": "NB", "q": "Trong Excel, Data Validation nằm ở đâu?", "options": ["Insert -> Charts -> Data Validation.", "Data -> Data Tools -> Data Validation.", "View -> Workbook Views -> Data Validation.", "File -> Options -> Data Validation."], "ans": 1},
+            {"id": "NB19", "level": "NB", "q": "Hộp thoại Data Validation gồm mấy thẻ chính?", "options": ["Hai thẻ: Settings và Format Cells.", "Bốn thẻ: Home, Data, Review, View.", "Ba thẻ: Settings, Input Message, Error Alert.", "Năm thẻ: Data, Formulas, Tools, Audit, Help."], "ans": 2},
+            {"id": "NB20", "level": "NB", "q": "Tùy chọn 'List' trong Settings dùng để làm gì?", "options": ["Chỉ cho phép nhập số nguyên âm nhỏ hơn 0.", "Giới hạn độ dài mật khẩu tối thiểu 8 kí tự.", "Tự động tính tổng cột liền kề bên trái.", "Tạo danh sách thả xuống chọn giá trị hợp lệ."], "ans": 3},
+            {"id": "NB21", "level": "NB", "q": "Thẻ 'Input Message' có tác dụng gì?", "options": ["Hiển thị lời nhắc khi chọn vào ô tính.", "Khóa không cho mở tệp trên máy khác.", "Tự động sửa lỗi chính tả tiếng Việt.", "Xóa sạch giá trị cũ trước khi nhập."], "ans": 0},
+            {"id": "NB22", "level": "NB", "q": "Thẻ 'Error Alert' dùng để làm gì?", "options": ["Đặt màu nền mặc định cho hàng tiêu đề.", "Cấu hình thông báo và mức xử lí khi nhập sai.", "Chèn biểu tượng cảm xúc vào ô tính.", "Đặt mật khẩu bảo vệ cấu trúc sổ tính."], "ans": 1},
+            {"id": "TH01", "level": "TH", "q": "Vì sao thiết bị số thu nhỏ nhưng sức mạnh xử lí tăng?", "options": ["Vỏ máy giảm độ dày nên tản nhiệt tốt hơn.", "Bỏ bớt cổng kết nối làm giảm tiêu thụ điện.", "Mật độ bóng bán dẫn trên vi mạch tăng cao.", "Không cần hệ điều hành điều phối tài nguyên."], "ans": 2},
+            {"id": "TH02", "level": "TH", "q": "Nguồn tin đúng sự thật nhưng lỗi thời dễ gây hại gì?", "options": ["Làm hỏng bộ nhớ đệm của trình duyệt web.", "Làm mất tín hiệu phát sóng Wi-Fi cục bộ.", "Tự động đổi định dạng tệp khi tải về.", "Dẫn tới kết luận lệch chuẩn so với hiện tại."], "ans": 3},
+            {"id": "TH03", "level": "TH", "q": "Đối chiếu cơ quan chủ quản của hai bài báo nhằm làm rõ gì?", "options": ["Độ tin cậy và trách nhiệm kiểm chứng nguồn.", "Tốc độ hiển thị ảnh trên thiết bị di động.", "Mức độ tương thích với trình đọc màn hình.", "Số kí tự tối đa của phần tóm tắt."], "ans": 0},
+            {"id": "TH04", "level": "TH", "q": "Vì sao chia sẻ lại tin đồn vẫn có thể bị xử lí?", "options": ["Vì nút chia sẻ mặc định lưu vào máy chủ công.", "Vì làm tăng lưu lượng truy cập của nhà mạng.", "Vì tiếp tay phát tán thông tin gây thiệt hại.", "Vì luật chỉ cấm tài khoản đã xác thực."], "ans": 2},
+            {"id": "TH05", "level": "TH", "q": "Dùng ảnh giấy phép CC trong bài trình chiếu cần gì?", "options": ["Bỏ qua tên tác giả nếu ảnh tải miễn phí.", "Đổi tên tệp trước khi chèn vào trang chiếu.", "Tuân thủ điều kiện ghi nguồn và phạm vi dùng.", "Đăng kèm thông tin bản quyền của người khác."], "ans": 2},
+            {"id": "TH06", "level": "TH", "q": "Vì sao mô phỏng cho phép thử nghiệm tình huống nguy hiểm?", "options": ["Vì kết quả mô phỏng luôn khớp 100% thực tế.", "Vì môi trường ảo tránh rủi ro vật lí, sinh học.", "Vì bỏ qua được mọi quy luật vật lí cơ bản.", "Vì tự động đồng bộ dữ liệu lên sổ điểm."], "ans": 1},
+            {"id": "TH07", "level": "TH", "q": "Hạn chế bản chất của phần mềm mô phỏng là gì?", "options": ["Không thể hiển thị giá trị số theo thời gian.", "Chỉ chạy được trên máy trạm cấu hình cao.", "Bắt buộc kết nối máy in để xuất kết quả.", "Đơn giản hóa thực tế theo giả định mô hình."], "ans": 3},
+            {"id": "TH08", "level": "TH", "q": "Ưu tiên từ khóa ngắn trên nhánh sơ đồ tư duy để làm gì?", "options": ["Làm rõ phân cấp ý và hỗ trợ ghi nhớ nhanh.", "Khắc phục giới hạn 3 từ của phần mềm vẽ.", "Giảm kích thước khung hình khi xuất PDF.", "Tránh phải lưu tệp dự phòng trên ổ cứng."], "ans": 0},
+            {"id": "TH09", "level": "TH", "q": "Thống nhất quy ước đặt tên phiên bản tệp nhóm giúp gì?", "options": ["Tự động dịch thuật ngữ chuyên ngành sang Anh.", "Hạn chế ghi đè nhầm và dễ truy vết sửa đổi.", "Tăng miễn phí dung lượng lưu trữ đám mây.", "Bỏ qua bước rà soát lỗi trước khi nộp."], "ans": 1},
+            {"id": "TH10", "level": "TH", "q": "Data Validation ở bảng chi tiêu giúp ngăn lỗi gì sớm?", "options": ["Sai sót cú pháp hàm thống kê ở trang khác.", "Lỗi tràn bộ nhớ khi mở nhiều cửa sổ.", "Nhập sai kiểu số, số âm hoặc lệch tên mục.", "Mất kết nối đồng bộ khi tắt nguồn máy."], "ans": 2},
+            {"id": "TH11", "level": "TH", "q": "Dùng List tham chiếu cột danh mục chuẩn có lợi ích gì?", "options": ["Tự động khấu trừ thuế theo từng giao dịch.", "Ẩn toàn bộ dữ liệu lịch sử của các tháng.", "Khóa không cho cuộn ngang trên trang tính.", "Giữ tên khoản mục đồng nhất, tránh sai chính tả."], "ans": 3},
+            {"id": "TH12", "level": "TH", "q": "Điểm khác biệt cốt lõi giữa Input Message và Error Alert?", "options": ["Input nhắc trước khi nhập; Error xử lí khi sai.", "Input chặn lưu ô; Error chỉ đổi màu chữ.", "Input chạy khi in; Error chạy khi mở tệp.", "Input dùng cho số; Error chỉ dùng cho ngày."], "ans": 0},
+            {"id": "TH13", "level": "TH", "q": "Whole number khác Decimal ở điểm nào?", "options": ["Whole cho phép nhập chữ; Decimal thì không.", "Whole chỉ nhận số nguyên; Decimal nhận số lẻ.", "Whole áp dụng cho ngày; Decimal cho giờ.", "Hai kiểu này hoàn toàn tương đương nhau."], "ans": 1},
+            {"id": "TH14", "level": "TH", "q": "Error Alert mức 'Stop' xử lí giá trị sai thế nào?", "options": ["Vẫn lưu giá trị nhưng tô viền đỏ cảnh báo.", "Tự động đổi về 0 để giữ cấu trúc bảng.", "Ngăn lưu giá trị không hợp lệ vào ô tính.", "Xóa toàn bộ hàng chứa ô nhập sai."], "ans": 2},
+            {"id": "TH15", "level": "TH", "q": "Mức 'Warning' khác 'Stop' ở chỗ nào?", "options": ["Tự động đóng sổ tính khi phát hiện sai lệch.", "Chỉ áp dụng cho danh sách thả xuống List.", "Không hiển thị hộp thoại cho người dùng.", "Cho phép chọn Yes để vẫn lưu giá trị sai."], "ans": 3},
+            {"id": "TH16", "level": "TH", "q": "Đặc điểm của mức 'Information' trong Error Alert?", "options": ["Chỉ thông báo và cho nhấn OK để chấp nhận.", "Xóa sạch dữ liệu cũ của cột đang chọn.", "Chặn nhập liệu vĩnh viễn trên trang tính.", "Chỉ hoạt động với kiểu dữ liệu Time."], "ans": 0},
+            {"id": "TH17", "level": "TH", "q": "Thiết lập Date 'between' cần khai báo gì?", "options": ["Tên trang tính phụ chứa bảng quy đổi.", "Mốc ngày bắt đầu và ngày kết thúc hợp lệ.", "Độ rộng tối thiểu của cột ngày tháng.", "Công thức tính trung bình của vùng chọn."], "ans": 1},
+            {"id": "TH18", "level": "TH", "q": "Kiểu 'Text length' phù hợp kiểm soát điều gì?", "options": ["Giá trị số lớn hơn 0 của đơn giá bán.", "Định dạng hiển thị giờ phút giây chuẩn.", "Số lượng kí tự tối thiểu hoặc tối đa của chuỗi.", "Tổng số trang khi xuất sang tệp PDF."], "ans": 2},
+            {"id": "TH19", "level": "TH", "q": "Sao chép ô có Data Validation sang ô khác sẽ sao?", "options": ["Quy tắc bị xóa để tránh trùng lặp điều kiện.", "Tự động chuyển thành định dạng tiền tệ.", "Phát sinh lỗi #REF! tại các ô đích.", "Quy tắc xác thực cũng được sao chép theo."], "ans": 3},
+            {"id": "TH20", "level": "TH", "q": "Bật Data Validation sau khi đã nhập dữ liệu cũ sẽ sao?", "options": ["Không tự xóa ô sai; cần Circle Invalid Data.", "Tự động xóa toàn bộ giá trị không hợp lệ.", "Tự động ép kiểu dữ liệu cũ về 0.", "Khóa trang tính không cho chỉnh sửa nữa."], "ans": 0},
+            {"id": "TH21", "level": "TH", "q": "Nút 'Clear All' trong hộp thoại có tác dụng gì?", "options": ["Xóa toàn bộ nội dung chữ và số trong ô.", "Gỡ mọi quy tắc xác thực của vùng đang chọn.", "Khôi phục tệp về lần lưu đầu tiên.", "Đóng trang tính hiện hành không lưu."], "ans": 1},
+            {"id": "TH22", "level": "TH", "q": "Chọn đúng phạm vi nguồn cho List nhằm tránh gì?", "options": ["Tăng tải xử lí cho bộ nhớ đệm đồ họa.", "Làm mất định dạng đường viền của bảng.", "Xuất hiện ô trống thừa hoặc thiếu mục chọn.", "Tự động đảo ngược thứ tự bảng chữ cái."], "ans": 2},
+            {"id": "VD01", "level": "VD", "q": "Làm báo cáo biến đổi khí hậu, chọn nguồn nào?", "options": ["Blog cá nhân 2016 vì trình bày dễ hiểu hơn.", "Báo cáo Sở TN&MT 2025 vì cập nhật, chính thống.", "Trộn số liệu blog với tiêu đề báo cáo cũ.", "Bỏ qua nguồn số liệu để tự ước lượng."], "ans": 1},
+            {"id": "VD02", "level": "VD", "q": "Trước khi trích số liệu từ trang lạ, làm gì?", "options": ["Sao chép ngay vì bài có nhiều lượt chia sẻ.", "Làm tròn số liệu cho khớp biểu đồ nhóm.", "Đối chiếu nguồn chính thống và ghi ngày tra.", "Xóa tên miền để tránh lộ nguồn tham khảo."], "ans": 2},
+            {"id": "VD03", "level": "VD", "q": "Chọn nhạc nền cho video trường đúng luật nhất?", "options": ["Cắt đoạn điệp khúc nhạc thương mại phổ biến.", "Xóa thông tin tác giả trong thuộc tính tệp.", "Dùng bản phối của nhóm khác không xin phép.", "Dùng nhạc CC/miễn phí hợp lệ và ghi nguồn."], "ans": 3},
+            {"id": "VD04", "level": "VD", "q": "Tài khoản lạ xin ảnh thẻ và số CCCD, xử lí sao?", "options": ["Từ chối, không gửi, chặn và báo người lớn.", "Gửi số CCCD nhưng che phần ngày sinh.", "Nhờ bạn cùng lớp gửi giúp qua tin nhắn.", "Đăng ảnh thẻ lên nhóm lớp nhờ xác minh."], "ans": 0},
+            {"id": "VD05", "level": "VD", "q": "Khảo sát con lắc đơn bằng mô phỏng, cách nào chuẩn?", "options": ["Chạy một lần duy nhất rồi lấy kết quả đó.", "Đổi từng biến độc lập và ghi qua nhiều lần.", "Sửa số liệu mô phỏng cho khớp đáp án mẫu.", "Thoát ứng dụng ngay khi đồ thị vừa xuất hiện."], "ans": 1},
+            {"id": "VD06", "level": "VD", "q": "Thuyết trình phân loại rác 5 phút, chọn cách nào?", "options": ["Đọc nguyên văn báo cáo Word dài 10 trang.", "Chèn dày đặc hiệu ứng âm thanh chuyển cảnh.", "Sơ đồ tư duy khung ý + slide trực quan gọn.", "Bỏ qua tiêu đề để tập trung vào một ảnh."], "ans": 2},
+            {"id": "VD07", "level": "VD", "q": "Chia sẻ bảng tính cho GV góp ý, chọn quyền nào?", "options": ["Chỉnh sửa công khai cho mọi người có liên kết.", "Tắt truy cập rồi gửi ảnh chụp màn hình.", "Gửi tệp qua tin nhắn không kiểm tra quyền.", "Quyền Xem hoặc Nhận xét để tránh sửa nhầm."], "ans": 3},
+            {"id": "VD08", "level": "VD", "q": "Cột B3:B20 chọn từ danh sách F2:F10, thiết lập nào?", "options": ["Allow: List; Source: =$F$2:$F$10.", "Allow: Whole number; Source: =$F$2:$F$10.", "Allow: Date; Source: =B3:B20.", "Allow: Text length; Source: >0."], "ans": 0},
+            {"id": "VD09", "level": "VD", "q": "Cột D3:D20 chỉ nhận số nguyên > 0, chọn gì?", "options": ["Allow: List; Data: between; Minimum: 0.", "Allow: Whole number; Data: greater than; 0.", "Allow: Date; Data: equal to; Value: 0.", "Allow: Text length; Data: less than; 0."], "ans": 1},
+            {"id": "VD10", "level": "VD", "q": "Hiện nhắc 'Nhập số dương' khi chọn ô, đặt ở đâu?", "options": ["Thẻ Error Alert, ô Title cảnh báo.", "Hộp Name Box phía trên góc trái.", "Thẻ Input Message, ô Input message.", "Thanh công thức ở đầu trang tính."], "ans": 2},
+            {"id": "VD11", "level": "VD", "q": "Nhập '-50' vào ô Stop (Whole > 0), kết quả gì?", "options": ["Excel tự đổi thành 50 và lưu vào ô.", "Excel tô đỏ ô nhưng vẫn giữ giá trị -50.", "Excel xóa toàn bộ cột chứa ô đó.", "Excel báo lỗi và chặn lưu -50 vào ô."], "ans": 3},
+            {"id": "VD12", "level": "VD", "q": "Cột ngày chi A3:A30 chỉ trong 2026, chọn gì?", "options": ["Date; between 01/01/2026 và 31/12/2026.", "Whole number; between 1 và 12.", "List; Source: 2026.", "Decimal; greater than 2026."], "ans": 0},
+            {"id": "VD13", "level": "VD", "q": "Mã phiếu thu đúng 6 kí tự, thiết lập nào đúng?", "options": ["Whole number; equal to 6.", "Text length; equal to 6.", "Date; equal to 6.", "List; Source: 6."], "ans": 1},
+            {"id": "VD14", "level": "VD", "q": "Đơn giá nhận số lẻ như 12.5 (> 0), chọn kiểu gì?", "options": ["Whole number; greater than 0.", "List; Source: >0.", "Decimal; greater than 0.", "Time; greater than 0."], "ans": 2},
+            {"id": "VD15", "level": "VD", "q": "Đã nhập dữ liệu cũ, tìm ô sai sau khi đặt luật?", "options": ["Sắp xếp A–Z rồi dò thủ công từng dòng.", "Đóng băng hàng tiêu đề (Freeze Panes).", "Gộp ô tiêu đề để dễ quan sát hơn.", "Dùng Circle Invalid Data trong Data Validation."], "ans": 3},
+            {"id": "VD16", "level": "VD", "q": "Đã sửa ô sai, muốn bỏ vòng tròn đỏ thì làm sao?", "options": ["Chọn Clear Validation Circles.", "Xóa toàn bộ dữ liệu trên trang tính.", "Lưu đè sang định dạng văn bản thuần.", "Tắt chế độ hiển thị đường lưới."], "ans": 0},
+            {"id": "VD17", "level": "VD", "q": "Danh sách thu nhập ở F2:F6 cùng sheet, chọn sao?", "options": ["Gõ chữ 'Thu nhập' trực tiếp vào Source.", "Chọn vùng F2:F6 trong ô Source của List.", "Nhập hàm SUM vào ô Source của List.", "Thu nhỏ độ rộng cột F về 0."], "ans": 1},
+            {"id": "VD18", "level": "VD", "q": "Khắc phục tình trạng gõ 'Ăn uống' / 'Ăn' lệch nhau?", "options": ["Tăng cỡ chữ cột danh mục lên 20pt.", "Tô nền vàng cho toàn bộ cột đó.", "Dùng List thả xuống với các mục chuẩn.", "Gộp các ô nhập liệu thành một ô."], "ans": 2},
+            {"id": "VD19", "level": "VD", "q": "Giờ vào làm (cột C) từ 06:30 đến 08:00, dùng gì?", "options": ["Whole number (between 6 và 8).", "Text length (equal to 5).", "List (06:30, 08:00).", "Time (between 06:30 và 08:00)."], "ans": 3},
+            {"id": "VD20", "level": "VD", "q": "Chi phí dự kiến dùng Warning thay Stop vì sao?", "options": ["Cảnh báo nhưng vẫn linh hoạt cho ngoại lệ.", "Tự động xóa giá trị vượt ngân sách.", "Khóa toàn bộ sổ tính khi có sai lệch.", "Không cần nhập nội dung thông báo."], "ans": 0},
+            {"id": "VD21", "level": "VD", "q": "Mở tệp ở máy khác thấy List lỗi nguồn, do đâu?", "options": ["Độ phân giải màn hình cao hơn chuẩn.", "Vùng nguồn bị xóa, dời hoặc sai tên sheet.", "Chưa bật chế độ toàn màn hình trình duyệt.", "Máy tính thiếu chuột vật lí đi kèm."], "ans": 1},
+            {"id": "VD22", "level": "VD", "q": "Bàn giao bảng tài chính ít lỗi nhất, làm thế nào?", "options": ["Chỉ đổi màu nền và lưu lại tệp.", "Xóa tiêu đề cột để tránh nhầm lẫn.", "Đặt luật, nhắc/cảnh báo, kiểm tra vòng tròn.", "Dồn mọi dữ liệu vào duy nhất một ô."], "ans": 2}
+        ];
+
+        /* =========================================================================
+           2. TRẠNG THÁI HỆ THỐNG, MẬT KHẨU GIÁO VIÊN & LƯU TRỮ DỮ LIỆU
+           ========================================================================= */
+        const STORAGE_KEY = "THCS_AN_NHON_TIN9_RESULTS_2026";
+        const TEACHER_AUTH_KEY = "THCS_AN_NHON_TIN9_TEACHER_AUTH_2026";
+        const DEFAULT_TEACHER_USER = "lenguyen0912";
+        const DEFAULT_TEACHER_PASS = "Ttl09121277@";
+
+        function getTeacherAuth() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(TEACHER_AUTH_KEY) || "null");
+                if (saved && saved.user && saved.pass) {
+                    return saved;
+                }
+            } catch (e) {}
+            return { user: DEFAULT_TEACHER_USER, pass: DEFAULT_TEACHER_PASS };
+        }
+
+        function saveTeacherAuth(user, pass) {
+            localStorage.setItem(TEACHER_AUTH_KEY, JSON.stringify({ user, pass }));
+        }
+
+        let examRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        let currentStudent = null;
+        let currentQuestions = [];
+        let userAnswers = [];
+        let currentQuestionIndex = 0;
+        let timerInterval = null;
+        let timeRemaining = 15 * 60;
+        let isExamActive = false;
+        let tabSwitchCount = 0;
+        let isWarningModalOpen = false;
+        let ignoreNextBlurUntil = 0;
+        let lastViolationTime = 0;
+
+        /* =========================================================================
+           3. TỰ ĐỘNG FULLSCREEN KHI KHỞI CHẠY & KHI BẤM BẮT ĐẦU
+           ========================================================================= */
+        function requestFullScreenSafe() {
+            ignoreNextBlurUntil = Date.now() + 900;
+            const elem = document.documentElement;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                try {
+                    if (elem.requestFullscreen) {
+                        const p = elem.requestFullscreen();
+                        if (p && typeof p.catch === "function") p.catch(() => {});
+                    } else if (elem.webkitRequestFullscreen) {
+                        elem.webkitRequestFullscreen();
+                    }
+                } catch (err) {}
+            }
+        }
+
+        function toggleFullScreen() {
+            ignoreNextBlurUntil = Date.now() + 900;
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                requestFullScreenSafe();
+            } else {
+                try {
+                    if (document.exitFullscreen) {
+                        const p = document.exitFullscreen();
+                        if (p && typeof p.catch === "function") p.catch(() => {});
+                    } else if (document.webkitExitFullscreen) {
+                        document.webkitExitFullscreen();
+                    }
+                } catch (err) {}
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            requestFullScreenSafe();
+        });
+        window.addEventListener("load", () => {
+            requestFullScreenSafe();
+        });
+        document.addEventListener("pointerdown", function autoFullOnFirstGesture() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                requestFullScreenSafe();
+            }
+            document.removeEventListener("pointerdown", autoFullOnFirstGesture);
+        }, { passive: true });
+
+        /* =========================================================================
+           4. GIÁM SÁT MỞ TAB MỚI / CHUYỂN TRÌNH DUYỆT / RỜI CỬA SỔ CHẶT CHẼ
+           ========================================================================= */
+        function handleVisibilityOrBlurViolation(reasonText = "mở tab mới hoặc chuyển sang cửa sổ/trình duyệt khác") {
+            if (!isExamActive || isWarningModalOpen) return;
+            if (Date.now() < ignoreNextBlurUntil) return;
+
+            // Chống đếm trùng 2 lần liên tiếp khi blur và visibilitychange cùng nổ trong < 350ms
+            const nowMs = Date.now();
+            if (nowMs - lastViolationTime < 350) return;
+            lastViolationTime = nowMs;
+
+            tabSwitchCount++;
+            isWarningModalOpen = true;
+
+            const modal = document.getElementById("modal-anti-cheat");
+            const titleEl = document.getElementById("cheat-modal-title");
+            const msgEl = document.getElementById("cheat-modal-message");
+            const btnEl = modal.querySelector("button");
+
+            if (tabSwitchCount < 3) {
+                titleEl.textContent = `CẢNH BÁO VI PHẠM LẦN ${tabSwitchCount}/3!`;
+                msgEl.innerHTML = `Hệ thống phát hiện em vừa ${reasonText}!<br><br>
+                    <strong>Cảnh báo:</strong> Nếu tiếp tục vi phạm đến <strong>lần thứ 3</strong>, hệ thống sẽ tự động thu bài, khóa quyền thi và thoát khỏi màn hình kiểm tra.`;
+                btnEl.textContent = "TÔI ĐÃ HIỂU VÀ QUAY LẠI LÀM BÀI";
+                modal.style.display = "flex";
+            } else {
+                titleEl.textContent = "VI PHẠM LẦN THỨ 3 - ĐÃ THOÁT BÀI KIỂM TRA!";
+                msgEl.innerHTML = `Em đã rời khỏi màn hình làm bài hoặc mở tab/cửa sổ khác <strong>03 lần</strong> vi phạm quy chế kiểm tra.<br>Hệ thống đã tự động khóa bài thi và ghi nhận kết quả hiện tại.`;
+                btnEl.textContent = "ĐÓNG CẢNH BÁO";
+                modal.style.display = "flex";
+                finalizeExam(true);
+            }
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && isExamActive) {
+                handleVisibilityOrBlurViolation("chuyển sang tab khác hoặc thu nhỏ/ẩn trình duyệt");
+            }
+        });
+
+        window.addEventListener("blur", () => {
+            if (isExamActive && Date.now() >= ignoreNextBlurUntil) {
+                handleVisibilityOrBlurViolation("rời khỏi cửa sổ làm bài hoặc chuyển sang trình duyệt/ứng dụng khác");
+            }
+        });
+
+        window.addEventListener("pagehide", () => {
+            if (isExamActive && Date.now() >= ignoreNextBlurUntil) {
+                handleVisibilityOrBlurViolation("rời khỏi trang làm bài hiện tại");
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (!isExamActive) return;
+            const keyLower = (e.key || "").toLowerCase();
+            if ((e.ctrlKey || e.metaKey) && ['t', 'n', 'w', 'tab'].includes(keyLower)) {
+                e.preventDefault();
+                handleVisibilityOrBlurViolation("thao tác phím tắt mở tab/cửa sổ mới hoặc chuyển tab");
+            } else if (e.altKey && keyLower === 'tab') {
+                handleVisibilityOrBlurViolation("chuyển sang ứng dụng hoặc trình duyệt khác (Alt+Tab)");
+            }
+        }, true);
+
+        function closeAntiCheatModal() {
+            isWarningModalOpen = false;
+            ignoreNextBlurUntil = Date.now() + 700;
+            document.getElementById("modal-anti-cheat").style.display = "none";
+            requestFullScreenSafe();
+        }
+
+        /* =========================================================================
+           5. NÚT THOÁT KHẨN CẤP
+           ========================================================================= */
+        function emergencyExit() {
+            ignoreNextBlurUntil = Date.now() + 2000;
+            const confirmMsg = isExamActive
+                ? "CẢNH BÁO: Bạn đang trong thời gian làm bài! Nếu thoát khẩn cấp do treo máy/sự cố, phiên làm bài hiện tại sẽ đóng lại. Bạn có chắc chắn muốn thoát?"
+                : "Bạn có chắc chắn muốn đăng xuất và đóng cửa sổ kiểm tra này?";
+
+            if (confirm(confirmMsg)) {
+                isExamActive = false;
+                clearInterval(timerInterval);
+                try {
+                    if (document.fullscreenElement && document.exitFullscreen) {
+                        const p = document.exitFullscreen();
+                        if (p && typeof p.catch === "function") p.catch(() => {});
+                    }
+                } catch (e) {}
+                window.open('', '_self', '');
+                window.close();
+                document.body.innerHTML = `
+                    <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; height:100vh; background:#0b2545; color:#fff; text-align:center; padding:24px; font-family:sans-serif;">
+                        <h1 style="color:#fbbf24; margin-bottom:12px;">ĐÃ ĐĂNG XUẤT KHỎI HỆ THỐNG</h1>
+                        <p style="color:#cbd5e1; max-width:480px; line-height:1.6; margin-bottom:24px;">
+                            Phiên làm việc tại <strong>Trường THCS An Nhơn</strong> đã kết thúc an toàn. Em có thể đóng tab trình duyệt này ngay bây giờ.
+                        </p>
+                        <button onclick="location.reload()" style="padding:12px 24px; border-radius:10px; border:none; background:#10b981; color:#fff; font-weight:bold; cursor:pointer;">
+                            Khởi động lại hệ thống
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        /* =========================================================================
+           6. ĐĂNG NHẬP HỌC SINH & KIỂM TRA TRÙNG TÊN / ĐÃ LÀM BÀI
+           ========================================================================= */
+        function normalizeName(str) {
+            return (str || "").trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        document.getElementById("inp-fullname").addEventListener("input", checkDuplicateStudent);
+
+        function checkDuplicateStudent() {
+            const rawName = document.getElementById("inp-fullname").value;
+            const cls = document.getElementById("inp-class").value;
+            const dobContainer = document.getElementById("dob-container");
+            const dobInput = document.getElementById("inp-dob");
+
+            if (!rawName.trim() || !cls) {
+                dobContainer.style.display = "none";
+                dobInput.required = false;
+                return;
+            }
+
+            const normName = normalizeName(rawName);
+            const hasSameNameAndClass = examRecords.some(
+                r => normalizeName(r.fullName) === normName && r.className === cls
+            );
+
+            if (hasSameNameAndClass) {
+                dobContainer.style.display = "block";
+                dobInput.required = true;
+            } else {
+                dobContainer.style.display = "none";
+                dobInput.required = false;
+                dobInput.value = "";
+            }
+        }
+
+        function triggerStartFromClick(e) {
+            requestFullScreenSafe();
+        }
+
+        function handleStudentStart(e) {
+            if (e) e.preventDefault();
+            requestFullScreenSafe();
+
+            const errorEl = document.getElementById("login-error");
+            errorEl.style.display = "none";
+
+            const rawName = document.getElementById("inp-fullname").value.trim().replace(/\s+/g, ' ');
+            const cls = document.getElementById("inp-class").value;
+            const dob = document.getElementById("inp-dob").value;
+
+            if (!rawName) {
+                errorEl.textContent = "Vui lòng nhập đầy đủ Họ và tên của em!";
+                errorEl.style.display = "block";
+                document.getElementById("inp-fullname").focus();
+                return;
+            }
+
+            if (!cls) {
+                errorEl.textContent = "Vui lòng chọn Lớp (9A6, 9A7 hoặc 9A8) của em!";
+                errorEl.style.display = "block";
+                document.getElementById("inp-class").focus();
+                return;
+            }
+
+            const normName = normalizeName(rawName);
+            const existingSameName = examRecords.filter(
+                r => normalizeName(r.fullName) === normName && r.className === cls
+            );
+
+            if (existingSameName.length > 0) {
+                if (!dob) {
+                    document.getElementById("dob-container").style.display = "block";
+                    document.getElementById("inp-dob").required = true;
+                    errorEl.textContent = "Trong lớp " + cls + " đã có học sinh trùng Họ tên. Vui lòng nhập Ngày tháng năm sinh để phân biệt!";
+                    errorEl.style.display = "block";
+                    return;
+                }
+
+                const exactDuplicate = existingSameName.some(r => r.dob === dob);
+                if (exactDuplicate) {
+                    errorEl.textContent = `Học sinh "${rawName}" (Lớp ${cls}, sinh ngày ${formatDateVN(dob)}) đã hoàn thành bài kiểm tra trên hệ thống. Mỗi học sinh chỉ được làm bài 01 lần!`;
+                    errorEl.style.display = "block";
+                    return;
+                }
+            }
+
+            currentStudent = {
+                fullName: rawName,
+                className: cls,
+                dob: dob || ""
+            };
+
+            startExamSession();
+        }
+
+        /* =========================================================================
+           7. SINH ĐỀ NGẪU NHIÊN 20 CÂU (8 NB - 6 TH - 6 VD) & LÀM BÀI
+           ========================================================================= */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function generateRandomExam() {
+            const nbPool = shuffleArray(QUESTION_BANK.filter(q => q.level === "NB")).slice(0, 8);
+            const thPool = shuffleArray(QUESTION_BANK.filter(q => q.level === "TH")).slice(0, 6);
+            const vdPool = shuffleArray(QUESTION_BANK.filter(q => q.level === "VD")).slice(0, 6);
+
+            const combined = shuffleArray([...nbPool, ...thPool, ...vdPool]);
+
+            return combined.map((item, idx) => {
+                const indexedOptions = item.options.map((text, optIdx) => ({
+                    text,
+                    isCorrect: optIdx === item.ans
+                }));
+                const shuffledOpts = shuffleArray(indexedOptions);
+                const newCorrectIndex = shuffledOpts.findIndex(o => o.isCorrect);
+
+                return {
+                    index: idx,
+                    id: item.id,
+                    level: item.level,
+                    q: item.q,
+                    options: shuffledOpts.map(o => o.text),
+                    ans: newCorrectIndex
+                };
+            });
+        }
+
+        function startExamSession() {
+            ignoreNextBlurUntil = Date.now() + 900;
+            lastViolationTime = 0;
+            currentQuestions = generateRandomExam();
+            userAnswers = new Array(20).fill(null);
+            currentQuestionIndex = 0;
+            timeRemaining = 15 * 60;
+            tabSwitchCount = 0;
+            isExamActive = true;
+            isWarningModalOpen = false;
+
+            document.getElementById("btn-teacher-login").style.display = "none";
+
+            document.getElementById("display-student-name").textContent = currentStudent.fullName;
+            document.getElementById("display-student-class").textContent = currentStudent.className;
+            if (currentStudent.dob) {
+                document.getElementById("display-student-dob").textContent = formatDateVN(currentStudent.dob);
+                document.getElementById("display-student-dob-pill").style.display = "inline-flex";
+            } else {
+                document.getElementById("display-student-dob-pill").style.display = "none";
+            }
+
+            document.getElementById("screen-login").style.display = "none";
+            document.getElementById("screen-complete").style.display = "none";
+            document.getElementById("screen-exam").style.display = "flex";
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+            renderPalette();
+            renderQuestion(0);
+            startCountdown();
+        }
+
+        function startCountdown() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    ignoreNextBlurUntil = Date.now() + 2000;
+                    alert("⏰ ĐÃ HẾT THỜI GIAN 15 PHÚT LÀM BÀI!\nHệ thống tự động thu bài của em.");
+                    finalizeExam(false);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(Math.max(0, timeRemaining) / 60);
+            const secs = Math.max(0, timeRemaining) % 60;
+            const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            document.getElementById("timer-display").textContent = formatted;
+
+            const timerBox = document.getElementById("timer-box");
+            if (timeRemaining <= 120) {
+                timerBox.classList.add("danger");
+            } else {
+                timerBox.classList.remove("danger");
+            }
+        }
+
+        function renderQuestion(idx) {
+            currentQuestionIndex = idx;
+            const qObj = currentQuestions[idx];
+
+            document.getElementById("q-number-label").textContent = `Câu ${idx + 1} / 20`;
+            const answeredTotal = userAnswers.filter(a => a !== null).length;
+            document.getElementById("q-answered-count").textContent = `Đã làm: ${answeredTotal}/20 câu`;
+            document.getElementById("q-content-text").textContent = qObj.q;
+
+            const letters = ["A", "B", "C", "D"];
+            const optionsContainer = document.getElementById("q-options-container");
+            optionsContainer.innerHTML = "";
+
+            qObj.options.forEach((optText, optIdx) => {
+                const isSelected = userAnswers[idx] === optIdx;
+                const div = document.createElement("div");
+                div.className = `option-item ${isSelected ? 'selected' : ''}`;
+                div.onclick = () => selectAnswer(idx, optIdx);
+                div.innerHTML = `
+                    <div class="option-letter">${letters[optIdx]}</div>
+                    <div class="option-content">${optText}</div>
+                `;
+                optionsContainer.appendChild(div);
+            });
+
+            document.getElementById("btn-prev").disabled = (idx === 0);
+            document.getElementById("btn-next").disabled = (idx === currentQuestions.length - 1);
+
+            updatePaletteHighlight();
+        }
+
+        function selectAnswer(qIdx, optIdx) {
+            userAnswers[qIdx] = optIdx;
+            renderQuestion(qIdx);
+        }
+
+        function navigateQuestion(step) {
+            const nextIdx = currentQuestionIndex + step;
+            if (nextIdx >= 0 && nextIdx < currentQuestions.length) {
+                renderQuestion(nextIdx);
+            }
+        }
+
+        function renderPalette() {
+            const palette = document.getElementById("question-palette");
+            palette.innerHTML = "";
+            for (let i = 0; i < 20; i++) {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "palette-btn";
+                btn.id = `pal-btn-${i}`;
+                btn.textContent = i + 1;
+                btn.onclick = () => renderQuestion(i);
+                palette.appendChild(btn);
+            }
+            updatePaletteHighlight();
+        }
+
+        function updatePaletteHighlight() {
+            for (let i = 0; i < 20; i++) {
+                const btn = document.getElementById(`pal-btn-${i}`);
+                if (!btn) continue;
+                btn.className = "palette-btn";
+                if (userAnswers[i] !== null) btn.classList.add("answered");
+                if (i === currentQuestionIndex) btn.classList.add("current");
+            }
+        }
+
+        function confirmSubmitExam() {
+            ignoreNextBlurUntil = Date.now() + 2000;
+            const unanswered = userAnswers.filter(a => a === null).length;
+            let msg = "Em có chắc chắn muốn NỘP BÀI kiểm tra ngay bây giờ không?";
+            if (unanswered > 0) {
+                msg = `Em vẫn còn ${unanswered} câu chưa chọn đáp án!\nEm có chắc chắn muốn NỘP BÀI ngay không?`;
+            }
+            if (confirm(msg)) {
+                finalizeExam(false);
+            }
+        }
+
+        /* =========================================================================
+           8. CHẤM ĐIỂM TỰ ĐỘNG & LƯU TRỮ (KHÔNG THÔNG BÁO ĐIỂM CHO HỌC SINH)
+           ========================================================================= */
+        function finalizeExam(forcedByViolation) {
+            if (!isExamActive) return;
+            isExamActive = false;
+            clearInterval(timerInterval);
+
+            let totalScore = 0;
+            currentQuestions.forEach((qObj, idx) => {
+                if (userAnswers[idx] === qObj.ans) {
+                    totalScore += 0.5;
+                }
+            });
+
+            totalScore = Math.round(totalScore * 100) / 100;
+
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} - ${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+
+            const record = {
+                id: Date.now(),
+                fullName: currentStudent.fullName,
+                className: currentStudent.className,
+                dob: currentStudent.dob || "",
+                score: totalScore,
+                violationExit: forcedByViolation,
+                submittedAt: timeStr
+            };
+
+            examRecords.push(record);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(examRecords));
+
+            document.getElementById("btn-teacher-login").style.display = "inline-flex";
+
+            document.getElementById("screen-exam").style.display = "none";
+            const completeScreen = document.getElementById("screen-complete");
+            completeScreen.style.display = "block";
+
+            const titleEl = document.getElementById("complete-title");
+            const descEl = document.getElementById("complete-desc");
+
+            if (forcedByViolation) {
+                titleEl.textContent = "ĐÃ KẾT THÚC PHIÊN KIỂM TRA DO VI PHẠM QUY CHẾ";
+                titleEl.style.color = "#dc2626";
+                descEl.innerHTML = `Hệ thống đã tự động khóa bài làm của em <strong>${currentStudent.fullName} - Lớp ${currentStudent.className}</strong> do rời khỏi màn hình làm bài hoặc mở tab/cửa sổ khác quá 3 lần.`;
+            } else {
+                titleEl.textContent = "ĐÃ HOÀN THÀNH BÀI KIỂM TRA!";
+                titleEl.style.color = "#093154";
+                descEl.innerHTML = `Bài làm của em <strong>${currentStudent.fullName} - Lớp ${currentStudent.className}</strong> đã được ghi nhận thành công lên hệ thống của <strong>Trường THCS An Nhơn</strong>.`;
+            }
+        }
+
+        function returnToHome() {
+            currentStudent = null;
+            document.getElementById("student-login-form").reset();
+            document.getElementById("dob-container").style.display = "none";
+            document.getElementById("inp-dob").required = false;
+            document.getElementById("login-error").style.display = "none";
+
+            document.getElementById("screen-complete").style.display = "none";
+            document.getElementById("screen-exam").style.display = "none";
+            document.getElementById("screen-login").style.display = "block";
+        }
+
+        /* =========================================================================
+           9. QUẢN TRỊ GIÁO VIÊN, ĐỔI MẬT KHẨU & XUẤT EXCEL 2 SHEETS
+           ========================================================================= */
+        function openTeacherModal() {
+            if (isExamActive) {
+                alert("Không thể mở bảng quản trị giáo viên khi học sinh đang làm bài!");
+                return;
+            }
+            ignoreNextBlurUntil = Date.now() + 900;
+            document.getElementById("gv-user").value = "";
+            document.getElementById("gv-pass").value = "";
+            document.getElementById("gv-login-error").style.display = "none";
+            document.getElementById("teacher-login-box").style.display = "block";
+            document.getElementById("teacher-change-pass-box").style.display = "none";
+            document.getElementById("teacher-panel-box").style.display = "none";
+            document.getElementById("modal-teacher").style.display = "flex";
+        }
+
+        function closeTeacherModal() {
+            document.getElementById("modal-teacher").style.display = "none";
+        }
+
+        function handleTeacherLogin(e) {
+            e.preventDefault();
+            const auth = getTeacherAuth();
+            const u = document.getElementById("gv-user").value.trim();
+            const p = document.getElementById("gv-pass").value;
+
+            if (u === auth.user && p === auth.pass) {
+                document.getElementById("teacher-login-box").style.display = "none";
+                document.getElementById("teacher-change-pass-box").style.display = "none";
+                document.getElementById("teacher-panel-box").style.display = "flex";
+                document.getElementById("gv-current-user-label").textContent = auth.user;
+                renderTeacherTable();
+            } else {
+                document.getElementById("gv-login-error").style.display = "block";
+            }
+        }
+
+        function openChangePasswordBox() {
+            document.getElementById("gv-old-pass").value = "";
+            document.getElementById("gv-new-pass").value = "";
+            document.getElementById("gv-confirm-pass").value = "";
+            document.getElementById("gv-pass-error").style.display = "none";
+            document.getElementById("gv-pass-success").style.display = "none";
+            document.getElementById("teacher-panel-box").style.display = "none";
+            document.getElementById("teacher-change-pass-box").style.display = "block";
+        }
+
+        function backToTeacherPanel() {
+            document.getElementById("teacher-change-pass-box").style.display = "none";
+            document.getElementById("teacher-panel-box").style.display = "flex";
+        }
+
+        function handleChangeTeacherPassword(e) {
+            e.preventDefault();
+            const errEl = document.getElementById("gv-pass-error");
+            const okEl = document.getElementById("gv-pass-success");
+            errEl.style.display = "none";
+            okEl.style.display = "none";
+
+            const oldPass = document.getElementById("gv-old-pass").value;
+            const newPass = document.getElementById("gv-new-pass").value;
+            const confirmPass = document.getElementById("gv-confirm-pass").value;
+            const auth = getTeacherAuth();
+
+            if (oldPass !== auth.pass) {
+                errEl.textContent = "Mật khẩu hiện tại không chính xác!";
+                errEl.style.display = "block";
+                return;
+            }
+
+            if (newPass.length < 6) {
+                errEl.textContent = "Mật khẩu mới phải có tối thiểu 6 ký tự!";
+                errEl.style.display = "block";
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                errEl.textContent = "Xác nhận mật khẩu mới không khớp!";
+                errEl.style.display = "block";
+                return;
+            }
+
+            saveTeacherAuth(auth.user, newPass);
+            okEl.textContent = "Đã đổi mật khẩu giáo viên thành công! Các lần đăng nhập sau sẽ dùng mật khẩu mới.";
+            okEl.style.display = "block";
+
+            document.getElementById("gv-old-pass").value = "";
+            document.getElementById("gv-new-pass").value = "";
+            document.getElementById("gv-confirm-pass").value = "";
+        }
+
+        function classifyScore(score) {
+            if (score < 5.0) return "Chưa đạt";
+            if (score < 6.5) return "Đạt";
+            if (score < 8.0) return "Khá";
+            return "Tốt";
+        }
+
+        function formatDateVN(isoDate) {
+            if (!isoDate) return "";
+            const parts = isoDate.split("-");
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function renderTeacherTable() {
+            const filterCls = document.getElementById("filter-class-gv").value;
+            const filtered = filterCls === "ALL"
+                ? examRecords
+                : examRecords.filter(r => r.className === filterCls);
+
+            const tbody = document.getElementById("gv-results-tbody");
+            tbody.innerHTML = "";
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b; padding:24px;">Chưa có dữ liệu bài làm của học sinh nào.</td></tr>`;
+            } else {
+                filtered.forEach((r, idx) => {
+                    const rank = classifyScore(r.score);
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${idx + 1}</td>
+                        <td><strong>${r.fullName}</strong></td>
+                        <td>${r.className}</td>
+                        <td>${r.dob ? formatDateVN(r.dob) : "—"}</td>
+                        <td><strong style="color:#0f4c81; font-size:1rem;">${r.score.toFixed(2)}</strong></td>
+                        <td>${rank}</td>
+                        <td style="font-size:0.82rem; color:#64748b;">${r.submittedAt}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            const total = filtered.length;
+            const chuaDat = filtered.filter(r => r.score < 5.0).length;
+            const dat = filtered.filter(r => r.score >= 5.0 && r.score < 6.5).length;
+            const kha = filtered.filter(r => r.score >= 6.5 && r.score < 8.0).length;
+            const tot = filtered.filter(r => r.score >= 8.0).length;
+            const datTroLen = dat + kha + tot;
+
+            const pct = (n) => total > 0 ? ((n / total) * 100).toFixed(1) + "%" : "0.0%";
+
+            document.getElementById("gv-quick-stats").innerHTML = `
+                <div class="stat-pill"><strong>${total}</strong><span>Tổng HS dự thi</span></div>
+                <div class="stat-pill"><strong style="color:#ef4444;">${chuaDat} (${pct(chuaDat)})</strong><span>Chưa đạt (0 - &lt;5,0)</span></div>
+                <div class="stat-pill"><strong style="color:#f59e0b;">${dat} (${pct(dat)})</strong><span>Đạt (5 - &lt;6,5)</span></div>
+                <div class="stat-pill"><strong style="color:#0284c7;">${kha} (${pct(kha)})</strong><span>Khá (6,5 - &lt;8,0)</span></div>
+                <div class="stat-pill"><strong style="color:#10b981;">${tot} (${pct(tot)})</strong><span>Tốt (8 - 10)</span></div>
+                <div class="stat-pill" style="background:#ecfdf5; border-color:#10b981;"><strong style="color:#047857;">${datTroLen} (${pct(datTroLen)})</strong><span>Đạt yêu cầu trở lên</span></div>
+            `;
+        }
+
+        function exportToExcel() {
+            if (examRecords.length === 0) {
+                alert("Chưa có dữ liệu kết quả làm bài của học sinh để xuất file Excel!");
+                return;
+            }
+
+            const wb = XLSX.utils.book_new();
+
+            const nameClassCounts = {};
+            examRecords.forEach(r => {
+                const key = `${normalizeName(r.fullName)}_${r.className}`;
+                nameClassCounts[key] = (nameClassCounts[key] || 0) + 1;
+            });
+
+            const sheet1Data = [
+                ["TRƯỜNG THCS AN NHƠN"],
+                ["KẾT QUẢ KIỂM TRA, ĐÁNH GIÁ THƯỜNG XUYÊN MÔN TIN HỌC 9"],
+                [],
+                ["STT", "Họ và tên học sinh", "Lớp", "Ngày sinh (nếu trùng tên, lớp)", "Điểm kiểm tra, đánh giá trắc nghiệm", "Xếp loại"]
+            ];
+
+            const sortedRecords = [...examRecords].sort((a, b) => {
+                if (a.className !== b.className) return a.className.localeCompare(b.className);
+                return a.fullName.localeCompare(b.fullName, 'vi');
+            });
+
+            sortedRecords.forEach((r, idx) => {
+                const key = `${normalizeName(r.fullName)}_${r.className}`;
+                const isDup = nameClassCounts[key] > 1 || Boolean(r.dob);
+                sheet1Data.push([
+                    idx + 1,
+                    r.fullName,
+                    r.className,
+                    isDup && r.dob ? formatDateVN(r.dob) : "",
+                    Number(r.score.toFixed(2)),
+                    classifyScore(r.score)
+                ]);
+            });
+
+            const ws1 = XLSX.utils.aoa_to_sheet(sheet1Data);
+            ws1['!cols'] = [
+                { wch: 6 },
+                { wch: 28 },
+                { wch: 10 },
+                { wch: 28 },
+                { wch: 34 },
+                { wch: 15 }
+            ];
+            ws1['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws1, "Ketqua");
+
+            const classes = ["9A6", "9A7", "9A8"];
+            const sheet2Data = [
+                ["TRƯỜNG THCS AN NHƠN"],
+                ["THỐNG KÊ CHẤT LƯỢNG KIỂM TRA, ĐÁNH GIÁ THƯỜNG XUYÊN MÔN TIN HỌC 9"],
+                [],
+                [
+                    "Lớp",
+                    "Tổng số HS làm bài",
+                    "Chưa đạt (0 - <5,0) - SL", "Chưa đạt (0 - <5,0) - Tỉ lệ (%)",
+                    "Đạt (5 - <6,5) - SL", "Đạt (5 - <6,5) - Tỉ lệ (%)",
+                    "Khá (6,5 - <8,0) - SL", "Khá (6,5 - <8,0) - Tỉ lệ (%)",
+                    "Tốt (8 - 10) - SL", "Tốt (8 - 10) - Tỉ lệ (%)",
+                    "Đạt yêu cầu trở lên - SL", "Đạt yêu cầu trở lên - Tỉ lệ (%)"
+                ]
+            ];
+
+            const calcRowStats = (label, list) => {
+                const total = list.length;
+                const c0 = list.filter(r => r.score < 5.0).length;
+                const c1 = list.filter(r => r.score >= 5.0 && r.score < 6.5).length;
+                const c2 = list.filter(r => r.score >= 6.5 && r.score < 8.0).length;
+                const c3 = list.filter(r => r.score >= 8.0).length;
+                const pass = c1 + c2 + c3;
+                const rate = (n) => total > 0 ? Number(((n / total) * 100).toFixed(2)) : 0;
+
+                return [
+                    label,
+                    total,
+                    c0, rate(c0),
+                    c1, rate(c1),
+                    c2, rate(c2),
+                    c3, rate(c3),
+                    pass, rate(pass)
+                ];
+            };
+
+            classes.forEach(cls => {
+                const clsRecords = examRecords.filter(r => r.className === cls);
+                sheet2Data.push(calcRowStats(`Lớp ${cls}`, clsRecords));
+            });
+
+            sheet2Data.push(calcRowStats("Tổng cộng (Khối 9)", examRecords));
+
+            const ws2 = XLSX.utils.aoa_to_sheet(sheet2Data);
+            ws2['!cols'] = [
+                { wch: 20 }, { wch: 18 },
+                { wch: 22 }, { wch: 24 },
+                { wch: 20 }, { wch: 22 },
+                { wch: 22 }, { wch: 24 },
+                { wch: 18 }, { wch: 20 },
+                { wch: 24 }, { wch: 26 }
+            ];
+            ws2['!merges'] = [
+                { s: { r: 0, c: 0 }, e: { r: 0, c: 11 } },
+                { s: { r: 1, c: 0 }, e: { r: 1, c: 11 } }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws2, "Thongke");
+
+            const today = new Date();
+            const fileName = `KetQua_TinHoc9_THCS_AnNhon_${today.getDate()}-${today.getMonth()+1}-${today.getFullYear()}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        function clearAllRecords() {
+            if (confirm("CẢNH BÁO: Bạn có chắc chắn muốn xóa toàn bộ dữ liệu kết quả thi đang lưu trên trình duyệt này không?")) {
+                examRecords = [];
+                localStorage.removeItem(STORAGE_KEY);
+                renderTeacherTable();
+            }
+        }
+
+        /* =========================================================================
+           10. HIỆU ỨNG HOA RƠI & VỆT SÁNG CON TRỎ CHUỘT (CANVAS 60FPS)
+           ========================================================================= */
+        (function initCanvasEffects() {
+            const canvas = document.getElementById("effects-canvas");
+            const ctx = canvas.getContext("2d");
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener("resize", () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const petals = [];
+            const PETAL_COUNT = width < 600 ? 18 : 32;
+            const petalColors = [
+                "rgba(253, 224, 71, 0.72)",
+                "rgba(251, 191, 36, 0.68)",
+                "rgba(251, 207, 232, 0.75)",
+                "rgba(244, 114, 182, 0.55)"
+            ];
+
+            for (let i = 0; i < PETAL_COUNT; i++) {
+                petals.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    size: 5 + Math.random() * 6,
+                    speedY: 0.7 + Math.random() * 1.1,
+                    speedX: -0.5 + Math.random() * 1.0,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.03,
+                    swing: Math.random() * 100,
+                    color: petalColors[Math.floor(Math.random() * petalColors.length)]
+                });
+            }
+
+            const cursorTrail = [];
+            window.addEventListener("mousemove", (e) => {
+                for (let i = 0; i < 2; i++) {
+                    cursorTrail.push({
+                        x: e.clientX + (Math.random() - 0.5) * 6,
+                        y: e.clientY + (Math.random() - 0.5) * 6,
+                        vx: (Math.random() - 0.5) * 1.4,
+                        vy: (Math.random() - 0.5) * 1.4 - 0.3,
+                        radius: 2.5 + Math.random() * 3,
+                        alpha: 1,
+                        hue: 40 + Math.random() * 20
+                    });
+                }
+            });
+
+            function drawPetal(p) {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.moveTo(0, -p.size);
+                ctx.bezierCurveTo(p.size, -p.size, p.size, p.size, 0, p.size);
+                ctx.bezierCurveTo(-p.size, p.size, -p.size, -p.size, 0, -p.size);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+
+                for (let p of petals) {
+                    p.swing += 0.02;
+                    p.y += p.speedY;
+                    p.x += p.speedX + Math.sin(p.swing) * 0.45;
+                    p.angle += p.spin;
+
+                    if (p.y > height + 15) {
+                        p.y = -15;
+                        p.x = Math.random() * width;
+                    }
+                    if (p.x > width + 15) p.x = -15;
+                    if (p.x < -15) p.x = width + 15;
+
+                    drawPetal(p);
+                }
+
+                for (let i = cursorTrail.length - 1; i >= 0; i--) {
+                    const pt = cursorTrail[i];
+                    pt.x += pt.vx;
+                    pt.y += pt.vy;
+                    pt.alpha -= 0.032;
+                    pt.radius *= 0.96;
+
+                    if (pt.alpha <= 0) {
+                        cursorTrail.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, pt.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `hsla(${pt.hue}, 95%, 65%, ${pt.alpha})`;
+                    ctx.shadowColor = `hsla(${pt.hue}, 95%, 60%, ${pt.alpha})`;
+                    ctx.shadowBlur = 8;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        })();
+    </script>
+</body>
+</html>
