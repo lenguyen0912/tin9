@@ -1232,6 +1232,9 @@
                         <option value="9A7">Lớp 9A7</option>
                         <option value="9A8">Lớp 9A8</option>
                     </select>
+                    <button type="button" class="btn btn-fullscreen" style="padding:9px 14px; color:#0f172a; background:#e2e8f0; border-color:#cbd5e1;" onclick="fetchRecordsFromCloud(true).then(() => renderTeacherTable())">
+                        🔄 Đồng bộ Cloud
+                    </button>
                     <button type="button" class="btn btn-password" style="padding:9px 14px;" onclick="openChangePasswordBox()">
                         🔑 Đổi mật khẩu
                     </button>
@@ -1262,7 +1265,7 @@
             </div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; color:#64748b;">
-                <span>* File Excel xuất ra gồm 2 Sheet: <strong>Ketqua</strong> và <strong>Thongke</strong> theo chuẩn đánh giá.</span>
+                <span>* File Excel xuất ra gồm 2 Sheet: <strong>Ketqua</strong> (tên tự động chuẩn hóa PROPER) và <strong>Thongke</strong>. <span id="gv-cloud-status" style="margin-left:8px; font-weight:600;"></span></span>
                 <button type="button" onclick="clearAllRecords()" style="background:none; border:none; color:#ef4444; text-decoration:underline; cursor:pointer; font-size:0.82rem;">Xóa dữ liệu thử nghiệm</button>
             </div>
         </div>
@@ -1350,6 +1353,26 @@
         const DEFAULT_TEACHER_USER = "lenguyen0912";
         const DEFAULT_TEACHER_PASS = "Ttl09121277@";
 
+        /* Cấu hình đồng bộ tập trung qua Google Apps Script Web App (miễn phí, dùng cho GitHub Pages) */
+        const CLOUD_SYNC_CONFIG = {
+            endpointUrl: "", // Dán URL Web App Google Apps Script vào đây, ví dụ: "https://script.google.com/macros/s/XXXX/exec"
+            sheetName: "KetQua_Tin9",
+            timeoutMs: 8000
+        };
+
+        function properCaseVN(str) {
+            const cleaned = (str || "").trim().replace(/\s+/g, " ");
+            if (!cleaned) return "";
+            return cleaned
+                .toLowerCase()
+                .split(" ")
+                .map(word => {
+                    if (!word) return "";
+                    return word.charAt(0).toLocaleUpperCase("vi-VN") + word.slice(1);
+                })
+                .join(" ");
+        }
+
         function getTeacherAuth() {
             try {
                 const saved = JSON.parse(localStorage.getItem(TEACHER_AUTH_KEY) || "null");
@@ -1362,6 +1385,95 @@
 
         function saveTeacherAuth(user, pass) {
             localStorage.setItem(TEACHER_AUTH_KEY, JSON.stringify({ user, pass }));
+        }
+
+        function isCloudEnabled() {
+            return Boolean(CLOUD_SYNC_CONFIG.endpointUrl && CLOUD_SYNC_CONFIG.endpointUrl.trim().startsWith("https://script.google.com/macros/s/AKfycbxN8FKVL_KVZh5FBDTuq2wcN08N0Yxy6v-pQncit8DF6Q3C_ACRbgvYdqxPh3AnnxVJ/exec"));
+        }
+
+        function mergeRecords(localList, cloudList) {
+            const map = new Map();
+            const put = (r) => {
+                if (!r || !r.fullName || !r.className) return;
+                const properName = properCaseVN(r.fullName);
+                const key = `${normalizeName(properName)}|${r.className}|${r.dob || ""}|${r.id || r.submittedAt || ""}`;
+                const normalized = { ...r, fullName: properName };
+                if (!map.has(key)) {
+                    map.set(key, normalized);
+                }
+            };
+            (cloudList || []).forEach(put);
+            (localList || []).forEach(put);
+            return Array.from(map.values()).sort((a, b) => (a.id || 0) - (b.id || 0));
+        }
+
+        async function fetchRecordsFromCloud(showStatus = false) {
+            if (!isCloudEnabled()) {
+                if (showStatus) updateCloudStatus("Chế độ cục bộ (chưa cấu hình URL Cloud)", "#64748b");
+                return examRecords;
+            }
+            if (showStatus) updateCloudStatus("Đang đồng bộ từ Cloud...", "#0284c7");
+            const controller = new AbortController();
+            const tid = setTimeout(() => controller.abort(), CLOUD_SYNC_CONFIG.timeoutMs);
+            try {
+                const url = `${CLOUD_SYNC_CONFIG.endpointUrl}?action=list&sheet=${encodeURIComponent(CLOUD_SYNC_CONFIG.sheetName)}&_t=${Date.now()}`;
+                const res = await fetch(url, { method: "GET", signal: controller.signal });
+                clearTimeout(tid);
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                const data = await res.json();
+                const remoteRecords = Array.isArray(data) ? data : (Array.isArray(data.records) ? data.records : []);
+                examRecords = mergeRecords(examRecords, remoteRecords);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(examRecords));
+                if (showStatus) updateCloudStatus(`Đã đồng bộ Cloud (${examRecords.length} bài)`, "#059669");
+                return examRecords;
+            } catch (err) {
+                clearTimeout(tid);
+                if (showStatus) updateCloudStatus("Không kết nối được Cloud (dùng dữ liệu tạm trên máy)", "#d97706");
+                return examRecords;
+            }
+        }
+
+        async function pushRecordToCloud(record) {
+            if (!isCloudEnabled()) return false;
+            try {
+                const payload = JSON.stringify({
+                    action: "submit",
+                    sheet: CLOUD_SYNC_CONFIG.sheetName,
+                    record: {
+                        ...record,
+                        fullName: properCaseVN(record.fullName)
+                    }
+                });
+                await fetch(CLOUD_SYNC_CONFIG.endpointUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: payload
+                });
+                return true;
+            } catch (err) {
+                return false;
+            }
+        }
+
+        async function clearCloudRecords() {
+            if (!isCloudEnabled()) return;
+            try {
+                await fetch(CLOUD_SYNC_CONFIG.endpointUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ action: "clear", sheet: CLOUD_SYNC_CONFIG.sheetName })
+                });
+            } catch (err) {}
+        }
+
+        function updateCloudStatus(text, color) {
+            const el = document.getElementById("gv-cloud-status");
+            if (el) {
+                el.textContent = text;
+                el.style.color = color || "#64748b";
+            }
         }
 
         let examRecords = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -1413,6 +1525,7 @@
 
         window.addEventListener("DOMContentLoaded", () => {
             requestFullScreenSafe();
+            fetchRecordsFromCloud(false);
         });
         window.addEventListener("load", () => {
             requestFullScreenSafe();
@@ -1836,8 +1949,10 @@
                 submittedAt: timeStr
             };
 
-            examRecords.push(record);
+            record.fullName = properCaseVN(record.fullName);
+            examRecords = mergeRecords(examRecords, [record]);
             localStorage.setItem(STORAGE_KEY, JSON.stringify(examRecords));
+            pushRecordToCloud(record);
 
             document.getElementById("btn-teacher-login").style.display = "inline-flex";
 
@@ -1905,6 +2020,7 @@
                 document.getElementById("teacher-panel-box").style.display = "flex";
                 document.getElementById("gv-current-user-label").textContent = auth.user;
                 renderTeacherTable();
+                fetchRecordsFromCloud(true).then(() => renderTeacherTable());
             } else {
                 document.getElementById("gv-login-error").style.display = "block";
             }
@@ -1995,7 +2111,7 @@
                     const tr = document.createElement("tr");
                     tr.innerHTML = `
                         <td>${idx + 1}</td>
-                        <td><strong>${r.fullName}</strong></td>
+                        <td><strong>${properCaseVN(r.fullName)}</strong></td>
                         <td>${r.className}</td>
                         <td>${r.dob ? formatDateVN(r.dob) : "—"}</td>
                         <td><strong style="color:#0f4c81; font-size:1rem;">${r.score.toFixed(2)}</strong></td>
@@ -2048,7 +2164,7 @@
 
             const sortedRecords = [...examRecords].sort((a, b) => {
                 if (a.className !== b.className) return a.className.localeCompare(b.className);
-                return a.fullName.localeCompare(b.fullName, 'vi');
+                return properCaseVN(a.fullName).localeCompare(properCaseVN(b.fullName), 'vi');
             });
 
             sortedRecords.forEach((r, idx) => {
@@ -2056,7 +2172,7 @@
                 const isDup = nameClassCounts[key] > 1 || Boolean(r.dob);
                 sheet1Data.push([
                     idx + 1,
-                    r.fullName,
+                    properCaseVN(r.fullName),
                     r.className,
                     isDup && r.dob ? formatDateVN(r.dob) : "",
                     Number(r.score.toFixed(2)),
@@ -2146,6 +2262,7 @@
             if (confirm("CẢNH BÁO: Bạn có chắc chắn muốn xóa toàn bộ dữ liệu kết quả thi đang lưu trên trình duyệt này không?")) {
                 examRecords = [];
                 localStorage.removeItem(STORAGE_KEY);
+                clearCloudRecords();
                 renderTeacherTable();
             }
         }
