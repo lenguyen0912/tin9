@@ -1355,7 +1355,7 @@
 
         /* Cấu hình đồng bộ tập trung qua Google Apps Script Web App (miễn phí, dùng cho GitHub Pages) */
         const CLOUD_SYNC_CONFIG = {
-            endpointUrl: "", // Dán URL Web App Google Apps Script vào đây, ví dụ: "https://script.google.com/macros/s/XXXX/exec"
+            endpointUrl: "https://script.google.com/macros/s/AKfycbxhDKbZ5uy49BsdwwYd6DdUUB7d9HP5gtJkUWGeduVxD0UyOmqgk0qS41mZijlhRQxw/exec", // Dán URL Web App Google Apps Script vào đây, ví dụ: "https://script.google.com/macros/s/XXXX/exec"
             sheetName: "KetQua_Tin9",
             timeoutMs: 8000
         };
@@ -1388,7 +1388,7 @@
         }
 
         function isCloudEnabled() {
-            return Boolean(CLOUD_SYNC_CONFIG.endpointUrl && CLOUD_SYNC_CONFIG.endpointUrl.trim().startsWith("https://script.google.com/macros/s/AKfycbxN8FKVL_KVZh5FBDTuq2wcN08N0Yxy6v-pQncit8DF6Q3C_ACRbgvYdqxPh3AnnxVJ/exec"));
+            return Boolean(CLOUD_SYNC_CONFIG.endpointUrl && CLOUD_SYNC_CONFIG.endpointUrl.trim().startsWith("https://"));
         }
 
         function mergeRecords(localList, cloudList) {
